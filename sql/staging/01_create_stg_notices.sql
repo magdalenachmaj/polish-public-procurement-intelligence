@@ -1,0 +1,22 @@
+CREATE TABLE stg_notices (
+    object_id TEXT,
+    tender_id TEXT,
+    notice_type TEXT,
+    notice_number TEXT,
+    bzp_number TEXT,
+    publication_date TIMESTAMP,
+    order_object TEXT,
+    cpv_code TEXT,
+    submitting_offers_date TIMESTAMP,
+    procedure_result TEXT,
+    organization_name TEXT,
+    organization_city TEXT,
+    organization_province TEXT,
+    organization_country TEXT,
+    organization_national_id TEXT,
+    organization_id TEXT,
+    client_type TEXT,
+    order_type TEXT,
+    tender_type TEXT,
+    is_tender_amount_below_eu BOOLEAN
+);

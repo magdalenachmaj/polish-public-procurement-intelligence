@@ -1,0 +1,5 @@
+CREATE TABLE dim_cpv (
+    cpv_key INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    cpv_code TEXT NOT NULL UNIQUE,
+    cpv_description TEXT
+);
