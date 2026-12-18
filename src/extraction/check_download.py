@@ -1,6 +1,6 @@
 import pandas as pd
 
-file_path = "data/processed/notices_contract_2025_01.csv"
+file_path = "data/processed/notices_ContractNotice_2025-01-01_2025-01-31.csv"
 
 df = pd.read_csv(file_path)
 

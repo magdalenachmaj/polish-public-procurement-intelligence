@@ -1,6 +1,10 @@
 import requests
 import pandas as pd
 import os
+import argparse
+from datetime import date
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # API address
 url = "https://ezamowienia.gov.pl/mo-board/api/v1/notice"
@@ -10,11 +14,46 @@ headers = {
     "Accept": "application/json"
 }
 
+# Command-line arguments
+parser = argparse.ArgumentParser(
+    description="Download public procurement notices from BZP API."
+)
+
+parser.add_argument(
+    "--date-from",
+    required=True,
+    help="Start date, for example 2025-01-01"
+)
+
+parser.add_argument(
+    "--date-to",
+    required=True,
+    help="End date, for example 2025-01-31"
+)
+
+parser.add_argument(
+    "--notice-type",
+    default="ContractNotice",
+    help="Notice type (default: ContractNotice)"
+)
+
+args = parser.parse_args()
+
+# Validate date range
+try:
+    start_date = date.fromisoformat(args.date_from)
+    end_date = date.fromisoformat(args.date_to)
+except ValueError:
+    parser.error("Dates must use YYYY-MM-DD format.")
+
+if start_date > end_date:
+    parser.error("Start date cannot be later than end date.")
+
 # Search parameters
 params = {
-    "NoticeType": "ContractNotice",
-    "PublicationDateFrom": "2025-01-01T00:00:00",
-    "PublicationDateTo": "2025-01-31T23:59:59",
+    "NoticeType": args.notice_type,
+    "PublicationDateFrom": f"{args.date_from}T00:00:00",
+    "PublicationDateTo": f"{args.date_to}T23:59:59",
     "PageSize": 500
 }
 
@@ -46,8 +85,20 @@ all_notices = []
 seen_ids = set()
 page_number = 1
 
+retry_strategy = Retry(
+    total=5,
+    backoff_factor=2,
+    status_forcelist=[429, 500, 502, 503, 504],
+    allowed_methods=["GET"],
+    respect_retry_after_header=True
+)
+
+adapter = HTTPAdapter(max_retries=retry_strategy)
+
 try:
     with requests.Session() as session:
+        session.mount("https://", adapter)
+        session.mount("http://", adapter)
 
         while True:
             print(f"\nDownloading page: {page_number}")
@@ -110,9 +161,9 @@ try:
     os.makedirs(output_folder, exist_ok=True)
 
     output_file = os.path.join(
-        output_folder,
-        "notices_contract_2025_01.csv"
-    )
+    output_folder,
+    f"notices_{args.notice_type}_{args.date_from}_{args.date_to}.csv"
+)
 
     df.to_csv(
         output_file,
