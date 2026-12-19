@@ -156,13 +156,15 @@ This dimension stores unique CPV classification codes.
 |---|---|
 | cpv_key | Surrogate primary key |
 | cpv_code | Official CPV code |
-| cpv_description | CPV description, currently NULL |
+| cpv_description | Official CPV description in Polish |
 
 The dimension contains 2,842 unique CPV codes.
 
 CPV codes were extracted from the source text using a regular expression matching the standard code format. This approach avoids incorrectly splitting descriptions containing commas.
 
-Official CPV descriptions have not yet been populated and may be added using an appropriate reference classification source.
+Official CPV descriptions were populated using the Polish-language descriptions from the official CPV reference dictionary.
+
+The source dictionary contains 9,454 CPV codes, of which 2,842 are used in the analyzed procurement notices. All 2,842 codes in `dim_cpv` were successfully matched with their Polish descriptions.
 
 ### 3.7 Bridge Table: bridge_notice_cpv
 
@@ -248,19 +250,16 @@ All records in the initial dataset have `isTenderAmountBelowEU = True`, so this 
 
 The `procedure_result` field is empty for all records in the initial dataset.
 
-CPV descriptions have not yet been populated in `dim_cpv`.
-
 The model may be extended in future stages to include additional notice types, procurement results, monetary values, and European procurement data from TED.
 
 ## 7. Future Development
 
 Planned development activities include:
 
-1. Populating CPV descriptions from an official reference classification.
-2. Developing analytical SQL views.
-3. Implementing additional data quality checks.
-4. Extending the dataset to cover additional publication periods.
-5. Exploring additional BZP notice types.
-6. Integrating European procurement data from TED.
-7. Connecting the data warehouse to Power BI.
-8. Developing an interactive procurement intelligence dashboard.
+1. Developing analytical SQL views.
+2. Implementing additional data quality checks.
+3. Extending the dataset to cover additional publication periods.
+4. Exploring additional BZP notice types.
+5. Integrating European procurement data from TED.
+6. Connecting the data warehouse to Power BI.
+7. Developing an interactive procurement intelligence dashboard.
